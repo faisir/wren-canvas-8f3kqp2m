@@ -19,12 +19,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cat parts/index.html.part-* > _site/index.html
+          test -s _site/index.html
+          touch _site/.nojekyll
+          wc -c _site/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
