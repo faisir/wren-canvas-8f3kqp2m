@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>載入中…</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+      background: #21403c;
+      color: #f3eee6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    p { font-size: 18px; letter-spacing: 0.04em; }
+  </style>
+</head>
+<body>
+  <p id="msg">正在載入相冊…</p>
+  <script>
+  (async function () {
+    var msg = document.getElementById("msg");
+    var names = [
+      "parts/index.html.part-00",
+      "parts/index.html.part-01",
+      "parts/index.html.part-02"
+    ];
+    function bases() {
+      var list = [];
+      try { list.push(new URL("./", location.href).href); } catch (e) {}
+      list.push("https://cdn.jsdelivr.net/gh/faisir/wren-canvas-8f3kqp2m@main/");
+      list.push("https://raw.githack.com/faisir/wren-canvas-8f3kqp2m/main/");
+      var seen = {};
+      return list.filter(function (b) {
+        if (seen[b]) return false;
+        seen[b] = true;
+        return true;
+      });
+    }
+    async function fetchPart(base, name) {
+      var res = await fetch(base + name, { cache: "force-cache" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.arrayBuffer();
+    }
+    var lastErr;
+    var candidates = bases();
+    for (var b = 0; b < candidates.length; b++) {
+      try {
+        var bufs = [];
+        for (var i = 0; i < names.length; i++) {
+          msg.textContent = "正在載入相冊…（" + (i + 1) + "/" + names.length + "）";
+          bufs.push(await fetchPart(candidates[b], names[i]));
+        }
+        var blob = new Blob(bufs, { type: "text/html;charset=utf-8" });
+        location.replace(URL.createObjectURL(blob));
+        return;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    msg.textContent = "載入失敗，請刷新頁面再試。";
+    if (lastErr) console.error(lastErr);
+  })();
+  </script>
+</body>
+</html>
